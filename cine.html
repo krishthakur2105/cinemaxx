@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMAXX - Movies & Music</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- RESET & BASICS --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #111;
+            color: #fff;
+            overflow-x: hidden;
+            padding-bottom: 50px;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed; top: 0; width: 100%; height: 65px; padding: 0 4%;
+            display: flex; align-items: center; justify-content: space-between;
+            z-index: 100; transition: background-color 0.5s ease;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+        }
+        .navbar.black { background-color: #111; }
+        .logo {
+            color: #E50914; font-size: 28px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 2px; cursor: pointer;
+        }
+        .nav-links { display: flex; gap: 20px; font-size: 14px; }
+        .nav-links a { color: #e5e5e5; text-decoration: none; transition: 0.3s; }
+        .nav-links a:hover { color: #b3b3b3; }
+        .nav-icons { display: flex; gap: 20px; cursor: pointer; color: white; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            position: relative; height: 85vh; width: 100%;
+            background: url('https://image.tmdb.org/t/p/original/x2IqsMlpbOhS8zOCWaliwd8IJfA.jpg') center/cover no-repeat;
+        }
+        .hero-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 200px;
+            background: linear-gradient(180deg, transparent, #111);
+        }
+        .hero-content { position: absolute; top: 35%; left: 4%; max-width: 600px; }
+        .hero-title { font-size: 4rem; font-weight: 800; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
+        .hero-desc { font-size: 1.2rem; line-height: 1.5; margin-bottom: 25px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); max-width: 500px; }
+        .btn-container { display: flex; gap: 15px; }
+        .btn {
+            padding: 12px 30px; border-radius: 4px; border: none; font-size: 1.1rem;
+            font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.8; transform: scale(1.02); }
+        .btn-play { background-color: white; color: black; }
+        .btn-info { background-color: rgba(109, 109, 110, 0.7); color: white; }
+
+        /* --- SECTION HEADERS --- */
+        .section-separator {
+            padding: 40px 0 10px 20px;
+            border-top: 1px solid #333;
+            margin-top: 40px;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #E50914;
+        }
+
+        /* --- ROWS & CARDS --- */
+        .row { margin: 20px 0 20px 20px; }
+        .row h2 { margin-bottom: 10px; font-size: 1.3rem; font-weight: 600; color: #e5e5e5; }
+        
+        .row-posters {
+            display: flex; overflow-y: hidden; overflow-x: scroll; padding: 20px 0;
+            scrollbar-width: none; 
+        }
+        .row-posters::-webkit-scrollbar { display: none; }
+        
+        /* MOVIE CARDS */
+        .poster-container {
+            margin-right: 15px; transition: transform 450ms; cursor: pointer;
+            position: relative; min-width: 160px;
+        }
+        .poster {
+            width: 160px; height: 240px; object-fit: cover; border-radius: 6px;
+        }
+        .poster-large { width: 180px; height: 270px; }
+        
+        .poster-container:hover { transform: scale(1.08); z-index: 10; }
+        
+        .meta-info {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 8px; font-size: 0.8rem; color: #aaa;
+        }
+        .rating { color: #46d369; font-weight: bold; } /* Netflix Green for match */
+        .movie-title {
+            font-size: 0.9rem; font-weight: bold; color: white; margin-top: 5px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* MUSIC CARDS */
+        .music-card {
+            margin-right: 20px; transition: transform 300ms; cursor: pointer;
+            min-width: 150px; text-align: center;
+        }
+        .music-card:hover { transform: scale(1.05); }
+        
+        .album-art {
+            width: 150px; height: 150px; object-fit: cover; 
+            border-radius: 4px; /* Square for albums */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        
+        /* Circle style for Artist category */
+        .artist-art { border-radius: 50%; }
+
+        .song-title {
+            margin-top: 10px; font-size: 0.95rem; font-weight: bold; color: #fff;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 150px;
+        }
+        .song-artist {
+            font-size: 0.8rem; color: #888; margin-top: 2px;
+        }
+
+        /* --- MOBILE --- */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero-desc { font-size: 0.9rem; max-width: 300px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <div class="logo">CINEMAXX</div>
+        <div class="nav-links">
+            <a href="#movies-section">Movies</a>
+            <a href="#music-section">Music</a>
+            <a href="#">New & Popular</a>
+            <a href="#">My List</a>
+        </div>
+        <div class="nav-icons">
+            <i class="fas fa-search"></i>
+            <i class="fas fa-bell"></i>
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">DUNE</h1>
+            <p class="hero-desc">Paul Atreides, a brilliant and gifted young man born into a great destiny beyond his understanding, must travel to the most dangerous planet in the universe.</p>
+            <div class="btn-container">
+                <button class="btn btn-play"><i class="fas fa-play"></i> Play</button>
+                <button class="btn btn-info"><i class="fas fa-info-circle"></i> More Info</button>
+            </div>
+        </div>
+        <div class="hero-overlay"></div>
+    </header>
+
+    <div id="movies-section" class="section-separator" style="border:none; margin-top:0;">
+        </div>
+
+    <div id="music-section" class="section-separator">
+        <h1 class="section-title">Music & Soundtracks</h1>
+    </div>
+    <div id="music-container">
+        </div>
+
+    <script>
+        // --- 1. MOVIE DATA (With Ratings) ---
+        const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
+        
+        const movieDatabase = [
+            { title: "Inception", rating: 8.8, path: "/oYuLEt3zVCKqJCZVPranXqHgVsc.jpg" },
+            { title: "The Dark Knight", rating: 9.0, path: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg" },
+            { title: "Interstellar", rating: 8.7, path: "/gEU2QniL6C8zEfVfy23rUnHVdtS.jpg" },
+            { title: "Avengers: Endgame", rating: 8.4, path: "/or06FN3Dka5tukK1e9sl16pB3iy.jpg" },
+            { title: "Avatar", rating: 7.9, path: "/kyeqWdyUXW608qlYkRqosgbbJyK.jpg" },
+            { title: "Titanic", rating: 7.9, path: "/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg" },
+            { title: "Joker", rating: 8.1, path: "/udDclJoHjfjb8EkGsdr7FD7UyuY.jpg" },
+            { title: "Spider-Man: NWH", rating: 8.2, path: "/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg" },
+            { title: "Fight Club", rating: 8.8, path: "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg" },
+            { title: "Pulp Fiction", rating: 8.9, path: "/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg" },
+            { title: "The Matrix", rating: 8.7, path: "/f89U3ADr1oiB1s9GkdPOEpFUk5H.jpg" },
+            { title: "Forrest Gump", rating: 8.8, path: "/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg" },
+            { title: "Lion King", rating: 8.5, path: "/sKCr78MXSLixwmZ8DyJLrpMsd15.jpg" },
+            { title: "Black Panther", rating: 7.3, path: "/uxzzxijgPIY7slzFvMotPv8wjKA.jpg" },
+            { title: "Stranger Things", rating: 8.7, path: "/49WJfeN0moxb9IPfGn8AIqMGskD.jpg" },
+            { title: "Breaking Bad", rating: 9.5, path: "/ggFHVNu6YYI5L9pCfOacjizRGt.jpg" },
+            { title: "Game of Thrones", rating: 9.2, path: "/u3bZgnGQ9T01sWNhyve4z0wH0Hl.jpg" },
+            { title: "The Godfather", rating: 9.2, path: "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" },
+            { title: "Shawshank", rating: 9.3, path: "/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg" },
+            { title: "Gladiator", rating: 8.5, path: "/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg" },
+            { title: "Jurassic Park", rating: 8.2, path: "/oU7Oq2kFAAlGqbU4VoFqER465u5.jpg" },
+            { title: "Star Wars", rating: 8.6, path: "/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg" },
+            { title: "Lord of Rings", rating: 8.8, path: "/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg" },
+            { title: "Harry Potter", rating: 8.1, path: "/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg" },
+            { title: "Deadpool", rating: 8.0, path: "/yGSxMiF0cYuAiyGu5daPUqd5iWD.jpg" },
+            { title: "Oppenheimer", rating: 8.1, path: "/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg" }
+        ];
+
+        // --- 2. MUSIC GENERATOR (To create 100 unique songs) ---
+        const musicAdjectives = ["Midnight", "Neon", "Electric", "Broken", "Summer", "Dark", "Golden", "Lost", "Infinite", "Velvet"];
+        const musicNouns = ["Dreams", "Heart", "Vibes", "Memories", "Sky", "Soul", "Rhythm", "City", "Echo", "Waves"];
+        const artists = ["The Weeknd", "Taylor Swift", "Drake", "Dua Lipa", "Coldplay", "Hans Zimmer", "Ed Sheeran", "Billie Eilish", "Post Malone", "Arctic Monkeys"];
+
+        function generateSong(id) {
+            const adj = musicAdjectives[Math.floor(Math.random() * musicAdjectives.length)];
+            const noun = musicNouns[Math.floor(Math.random() * musicNouns.length)];
+            const artist = artists[Math.floor(Math.random() * artists.length)];
+            // Using picsum with specific ID to ensure image stays constant
+            const imgUrl = `https://picsum.photos/300/300?random=${id + 500}`;
+            
+            return {
+                title: `${adj} ${noun}`,
+                artist: artist,
+                image: imgUrl
+            };
+        }
+
+        // --- 3. HELPER FUNCTIONS ---
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // --- 4. RENDER MOVIES (5 Categories x 20 Movies = 100) ---
+        const movieCategories = [
+            { title: "Trending Now", isLarge: true },
+            { title: "Top Rated Classics", isLarge: false },
+            { title: "Action & Adventure", isLarge: false },
+            { title: "Sci-Fi Worlds", isLarge: false },
+            { title: "Award Winning", isLarge: false }
+        ];
+
+        const movieContainer = document.getElementById('movies-section');
+
+        movieCategories.forEach((category) => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'row';
+            rowDiv.innerHTML = `<h2>${category.title}</h2>`;
+
+            const postersDiv = document.createElement('div');
+            postersDiv.className = 'row-posters';
+
+            const rowMovies = shuffleArray(movieDatabase); 
+
+            for (let i = 0; i < 20; i++) {
+                const movie = rowMovies[i % rowMovies.length];
+                
+                const card = document.createElement('div');
+                card.className = 'poster-container';
+
+                const imgClass = category.isLarge ? 'poster poster-large' : 'poster';
+                
+                card.innerHTML = `
+                    <img src="${IMAGE_BASE_URL + movie.path}" class="${imgClass}" alt="${movie.title}">
+                    <div class="movie-title">${movie.title}</div>
+                    <div class="meta-info">
+                        <span class="rating"><i class="fas fa-star" style="color:yellow; font-size:10px;"></i> ${movie.rating}</span>
+                        <span>Movie</span>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => alert(`Playing Movie: ${movie.title}\nRating: ${movie.rating}/10`));
+                postersDiv.appendChild(card);
+            }
+            rowDiv.appendChild(postersDiv);
+            movieContainer.appendChild(rowDiv);
+        });
+
+        // --- 5. RENDER MUSIC (5 Categories x 20 Songs = 100) ---
+        const musicCategories = [
+            { title: "Top 20 Global Hits" },
+            { title: "Late Night Vibes" },
+            { title: "Workout Energy" },
+            { title: "Cinematic Soundtracks" },
+            { title: "Chill & Relax" }
+        ];
+
+        const musicContainer = document.getElementById('music-container');
+        let globalSongCounter = 0;
+
+        musicCategories.forEach((cat) => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'row';
+            rowDiv.innerHTML = `<h2>${cat.title}</h2>`;
+
+            const postersDiv = document.createElement('div');
+            postersDiv.className = 'row-posters';
+
+            for (let i = 0; i < 20; i++) {
+                globalSongCounter++;
+                const song = generateSong(globalSongCounter);
+
+                const card = document.createElement('div');
+                card.className = 'music-card';
+
+                card.innerHTML = `
+                    <img src="${song.image}" class="album-art" alt="Album">
+                    <div class="song-title">${song.title}</div>
+                    <div class="song-artist">${song.artist}</div>
+                `;
+
+                card.addEventListener('click', () => alert(`Now Playing: ${song.title} by ${song.artist}`));
+                postersDiv.appendChild(card);
+            }
+            rowDiv.appendChild(postersDiv);
+            musicContainer.appendChild(rowDiv);
+        });
+
+        // --- 6. NAVBAR SCROLL ---
+        const nav = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('black', window.scrollY > 100);
+        });
+
+    </script>
+</body>
+</html>
